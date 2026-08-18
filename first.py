@@ -52,52 +52,13 @@ import urllib.request
 import ssl
 import subprocess
 
+data4 = [(1,"raj"),(2,"ravi"),(3,"sai"),(5,"rani")]
+cust = spark.createDataFrame(data4,["id","name"])
+cust.show()
 
-data = [
-    ("00000000", "06-26-2011", 200, "Exercise", "GymnasticsPro", "cash"),
-    ("00000001", "05-26-2011", 300, "Exercise", "Weightlifting", "credit"),
-    ("00000002", "06-01-2011", 100, "Exercise", "GymnasticsPro", "cash"),
-    ("00000003", "06-05-2011", 100, "Gymnastics", "Rings", "credit"),
-    ("00000004", "12-17-2011", 300, "Team Sports", "Field", "paytm"),
-    ("00000005", "02-14-2011", 200, "Gymnastics", None , "cash")
-]
+data3 = [(1,"mouse"),(3,"mobile"),(7,"laptop")]
+prod = spark.createDataFrame(data3,["cid","product"])
+prod.show()
 
-df = spark.createDataFrame(data).toDF("txnno","txndate","amount","category","subcategory","spendmode")
-df.show()
-
-seldf = df.select("txndate","txnno")
-seldf.show()
-
-dropdf = df.drop("txndate","amount")
-dropdf.show()
-
-print("===category = Exercise====")
-sincol = df.filter("category = 'Exercise'")
-sincol.show()
-
-
-mulcol = df.filter("category = 'Exercise' and spendmode = 'cash'")
-mulcol.show()
-
-mulcolor = df.filter("category = 'Exercise' or spendmode = 'cash'")
-mulcolor.show()
-
-print("====Category in=====")
-infil = df.filter("category in ('Gymnastics','Exercise')")
-infil.show()
-
-print("====Subcategory contains Gymnastics")
-likefil = df.filter("subcategory like '%Gymnastics%'")
-likefil.show()
-
-print("====Subcategory is null")
-nullfil = df.filter("subcategory is null")
-nullfil.show()
-
-print("=====Subcategory is not null")
-notnullfil = df.filter("subcategory is not null")
-notnullfil.show()
-
-print("=====Category not equals to Exercise====")
-notfil = df.filter("category != 'Exercise'")
-notfil.show()
+joindf = cust.join(prod,cust["id"] == prod["cid"],"inner").drop("cid")
+joindf.show()
