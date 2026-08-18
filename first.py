@@ -65,14 +65,39 @@ data = [
 df = spark.createDataFrame(data).toDF("txnno","txndate","amount","category","subcategory","spendmode")
 df.show()
 
+seldf = df.select("txndate","txnno")
+seldf.show()
+
+dropdf = df.drop("txndate","amount")
+dropdf.show()
+
+print("===category = Exercise====")
 sincol = df.filter("category = 'Exercise'")
 sincol.show()
+
 
 mulcol = df.filter("category = 'Exercise' and spendmode = 'cash'")
 mulcol.show()
 
-mulcolor =df.filter("category = 'Exercise' or spendmode = 'cash'")
+mulcolor = df.filter("category = 'Exercise' or spendmode = 'cash'")
 mulcolor.show()
 
-infil = df.filter("category in ('Exercise','Gymnastics')")
+print("====Category in=====")
+infil = df.filter("category in ('Gymnastics','Exercise')")
 infil.show()
+
+print("====Subcategory contains Gymnastics")
+likefil = df.filter("subcategory like '%Gymnastics%'")
+likefil.show()
+
+print("====Subcategory is null")
+nullfil = df.filter("subcategory is null")
+nullfil.show()
+
+print("=====Subcategory is not null")
+notnullfil = df.filter("subcategory is not null")
+notnullfil.show()
+
+print("=====Category not equals to Exercise====")
+notfil = df.filter("category != 'Exercise'")
+notfil.show()
