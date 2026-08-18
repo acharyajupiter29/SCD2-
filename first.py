@@ -60,5 +60,14 @@ data3 = [(1,"mouse"),(3,"mobile"),(7,"laptop")]
 prod = spark.createDataFrame(data3,["cid","product"])
 prod.show()
 
-joindf = cust.join(prod,cust["id"] == prod["cid"],"inner").drop("cid")
-joindf.show()
+print("====fulldf====")
+fulldf = cust.join(prod,cust["id"] == prod["cid"],"full")
+fulldf.show()
+
+print("====finaldf=====")
+finaldf = (fulldf.withColumn("id",expr("case when id is null then cid else id end")))
+finaldf.show()
+
+print("====coalesce=====")
+finaldf = fulldf.withColumn("id",expr("coalesce(id,cid)"))
+finaldf.show()
