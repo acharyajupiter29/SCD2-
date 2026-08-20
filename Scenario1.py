@@ -52,22 +52,37 @@ import urllib.request
 import ssl
 import subprocess
 
-data4 = [(1,"raj"),(2,"ravi"),(3,"sai"),(5,"rani")]
-cust = spark.createDataFrame(data4,["id","name"])
-cust.show()
+source = [(1,'A'),(2,'B'),(3,'C'),(4,'D')]
+target = [(1,'A'),(2,'B'),(4,'X'),(5,'F')]
+df1 = spark.createDataFrame(source,["id","name"])
+df2 = spark.createDataFrame(target,["id","name1"])
+df1.show()
+df2.show()
 
-data3 = [(1,"mouse"),(3,"mobile"),(7,"laptop")]
-prod = spark.createDataFrame(data3,["cid","product"])
-prod.show()
+print("====joindf====")
+joindf = df1.join(df2,["id"],"full")
+joindf.show()
 
-print("====fulldf====")
-fulldf = cust.join(prod,cust["id"] == prod["cid"],"full")
-fulldf.show()
+print("====commdf====")
+commdf = joindf.withColumn("comment",expr("case when name = name1 then 1 else 0 end"))
+commdf.show()
+
+print("====fildf====")
+fildf = commdf.filter("comment=0")
+fildf.show()
 
 print("====finaldf=====")
-finaldf = (fulldf.withColumn("id",expr("case when id is null then cid else id end")))
+finaldf = fildf.withColumn("comment",expr("""
+            case 
+            when name1 is null then 'new in source'
+            when name is null then 'new in target'
+            else 
+            'mismatch'
+            end
+            """
+            ))
 finaldf.show()
 
-print("====coalesce=====")
-finaldf = fulldf.withColumn("id",expr("coalesce(id,cid)"))
+print("====final output====")
+finaldf = finaldf.drop("name","name1")
 finaldf.show()
