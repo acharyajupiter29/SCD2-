@@ -58,5 +58,8 @@ data = [("sai","chn",40),("zeyo","hyd",10),("sai","hyd",20),("zeyo","chn",20),("
 df = spark.createDataFrame(data,["name","city","amount"])
 df.show()
 
-aggdf = df.groupBy("name").agg(sum("amount").alias("total"))
+aggdf = (df.groupBy("name").
+         agg(
+            sum("amount").alias("total"),
+            count("amount").alias("cnt")))
 aggdf.show()
