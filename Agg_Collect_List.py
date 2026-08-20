@@ -61,5 +61,7 @@ df.show()
 aggdf = (df.groupBy("name").
          agg(
             sum("amount").alias("total"),
-            count("amount").alias("cnt")))
+            count("amount").alias("cnt"),
+            collect_list("amount").alias("amt_collect")
+            ))
 aggdf.show()
