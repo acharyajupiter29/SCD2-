@@ -52,37 +52,11 @@ import urllib.request
 import ssl
 import subprocess
 
-source = [(1,'A'),(2,'B'),(3,'C'),(4,'D')]
-target = [(1,'A'),(2,'B'),(4,'X'),(5,'F')]
-df1 = spark.createDataFrame(source,["id","name"])
-df2 = spark.createDataFrame(target,["id","name1"])
-df1.show()
-df2.show()
+data = [("sai","chn",40),("zeyo","hyd",10),("sai","hyd",20),("zeyo","chn",20),("sai","chn",10)
+        ,("zeyo","hyd",10)]
 
-print("====joindf====")
-joindf = df1.join(df2,["id"],"full")
-joindf.show()
+df = spark.createDataFrame(data,["name","city","amount"])
+df.show()
 
-print("====commdf====")
-commdf = joindf.withColumn("comment",expr("case when name = name1 then 1 else 0 end"))
-commdf.show()
-
-print("====fildf====")
-fildf = commdf.filter("comment=0")
-fildf.show()
-
-print("====finaldf=====")
-finaldf = fildf.withColumn("comment",expr("""
-            case 
-            when name1 is null then 'new in source'
-            when name is null then 'new in target'
-            else 
-            'mismatch'
-            end
-            """
-            ))
-finaldf.show()
-
-print("====final output====")
-finaldf = finaldf.drop("name","name1")
-finaldf.show()
+aggdf = df.groupBy("name").agg(sum("amount").alias("total"))
+aggdf.show()
