@@ -52,18 +52,17 @@ import urllib.request
 import ssl
 import subprocess
 
-data = [("sai","chn",40),("zeyo","hyd",10),("sai","hyd",20),("zeyo","chn",20),("sai","chn",10)
-        ,("zeyo","hyd",10)]
+data = [(1,"Mark Ray","AB"),(2,"Peter Smith","CD"),(1,"Mark Ray","EF"),(2,"Peter Smith","GH"),
+        (2,"Peter Smith","CD")
+        ,(3,"Kate","IJ")]
 
-df = spark.createDataFrame(data,["name","city","amount"])
+df = spark.createDataFrame(data,["custid","custname","address"])
 df.show()
 
-aggdf = (df.groupBy("name","city").
-         agg(
-            sum("amount").alias("total"),
-            count("amount").alias("cnt"),
-            collect_list("amount").alias("amt_collect"),
-            collect_set("amount").alias("amt_set")
-            ))
+aggdf = df.groupBy("custid","custname").agg(
+    collect_set("address")
+).orderBy("custid")
+
 aggdf.show()
+
 
