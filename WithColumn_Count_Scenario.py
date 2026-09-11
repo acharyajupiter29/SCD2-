@@ -52,17 +52,24 @@ import urllib.request
 import ssl
 import subprocess
 
-data = [(1,"Mark Ray","AB"),(2,"Peter Smith","CD"),(1,"Mark Ray","EF"),(2,"Peter Smith","GH"),
-        (2,"Peter Smith","CD")
-        ,(3,"Kate","IJ")]
+data = [(1,'Alice',25,'F'),(2,'Bob',40,'M'),(3,'Raj',46,'M'),(4,'Sekar',66,'M'),(5,'John',47,'M'),(6,'Timoty',28,'M'),(7,'Brad',90,'M'),(8,'Rita',34,'F')]
 
-df = spark.createDataFrame(data,["custid","custname","address"])
+df = spark.createDataFrame(data,["customer_id","name","age","gender"])
+
 df.show()
 
-aggdf = df.groupBy("custid","custname").agg(
-    collect_set("address")
-).orderBy("custid")
+agedf = df.withColumn("age_group",expr(
+    """
+    case
+    when age >= 19 and age <= 35 then '19-35'
+    when age >= 36 and age <= 50 then '35-50'
+    when age > 51 then '51+'
+    else 'NA'
+    end
+    """
+))
+agedf.show()
 
-aggdf.show()
+finaldf = agedf.groupBy("age_group").agg(count("age_group").alias("count"))
 
-
+finaldf.show()
