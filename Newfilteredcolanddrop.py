@@ -52,12 +52,16 @@ import urllib.request
 import ssl
 import subprocess
 
-data = [('2020-05-30','Headphone'),('2020-06-01','Pencil'),('2020-06-02','Mask'),('2020-05-30','Basketball'),('2020-06-01','Book'),('2020-06-02','Mask'),('2020-05-30','T-Shirt')]
+data = [('a',25),('b',20),('c',30),('d',27),('e',35)]
 
-df = spark.createDataFrame(data,["sell_date","product"])
+df = spark.createDataFrame(data,["name","age"])
 
 df.show()
 
-selldf = df.dropDuplicates().groupBy("sell_date").agg(collect_set("product").alias("products"),count("product").alias("null_sell"))
+procdf = df.filter("age > 25")
 
-selldf.show()
+procdf.show()
+
+agenew = procdf.withColumn("newAge",expr("age"))
+
+agenew.drop("age").show()
