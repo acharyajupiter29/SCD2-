@@ -52,24 +52,12 @@ import urllib.request
 import ssl
 import subprocess
 
-data = [(1,'Alice',25,'F'),(2,'Bob',40,'M'),(3,'Raj',46,'M'),(4,'Sekar',66,'M'),(5,'John',47,'M'),(6,'Timoty',28,'M'),(7,'Brad',90,'M'),(8,'Rita',34,'F')]
+data = [('2020-05-30','Headphone'),('2020-06-01','Pencil'),('2020-06-02','Mask'),('2020-05-30','Basketball'),('2020-06-01','Book'),('2020-06-02','Mask'),('2020-05-30','T-Shirt')]
 
-df = spark.createDataFrame(data,["customer_id","name","age","gender"])
+df = spark.createDataFrame(data,["sell_date","product"])
 
 df.show()
 
-agedf = df.withColumn("age_group",expr(
-    """
-    case
-    when age >= 19 and age <= 35 then '19-35'
-    when age >= 36 and age <= 50 then '35-50'
-    when age > 51 then '51+'
-    else 'NA'
-    end
-    """
-))
-agedf.show()
+selldf = df.dropDuplicates().groupBy("sell_date").agg(collect_set("product").alias("products"),count("product").alias("null_sell"))
 
-finaldf = agedf.groupBy("age_group").agg(count("age_group").alias("count"))
-
-finaldf.show()
+selldf.show()
