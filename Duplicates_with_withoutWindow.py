@@ -52,16 +52,18 @@ import urllib.request
 import ssl
 import subprocess
 
-data = [('a',25),('b',20),('c',30),('d',27),('e',35)]
-
-df = spark.createDataFrame(data,["name","age"])
-
+data = [("DEPT1",1000),("DEPT1",500),("DEPT1",700),("DEPT2",400),("DEPT2",200),("DEPT3",200),("DEPT3",500)]
+columns = ["department","salary"]
+df = spark.createDataFrame(data,columns)
 df.show()
+deptwindow = Window.partitionBy("department").orderBy(col("salary").desc())
 
-procdf = df.filter("age > 25")
+denserankdf = df.withColumn("rnk",dense_rank().over(deptwindow))
 
-procdf.show()
+denserankdf.show()
+filrnk = denserankdf.filter("rnk = 2")
+filrnk.show()
 
-agenew = procdf.withColumn("newAge",expr("age"))
+finaldf = filrnk.drop("rnk")
 
-agenew.drop("age").show()
+finaldf.show()
