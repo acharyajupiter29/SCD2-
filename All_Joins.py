@@ -52,18 +52,34 @@ import urllib.request
 import ssl
 import subprocess
 
-data = [("DEPT1",1000),("DEPT1",500),("DEPT1",700),("DEPT2",400),("DEPT2",200),("DEPT3",200),("DEPT3",500)]
-columns = ["department","salary"]
-df = spark.createDataFrame(data,columns)
-df.show()
-deptwindow = Window.partitionBy("department").orderBy(col("salary").desc())
+data4 = [(1,"raj"),(2,"ravi"),(3,"sai"),(5,"rani")]
+cust = spark.createDataFrame(data4,["id","name"])
+cust.show()
 
-denserankdf = df.withColumn("rnk",dense_rank().over(deptwindow))
+data3 = [(1,"mouse"),(3,"mobile"),(7,"laptop")]
+prod = spark.createDataFrame(data3,["id","product"])
+prod.show()
 
-denserankdf.show()
-filrnk = denserankdf.filter("rnk = 2")
-filrnk.show()
+print("=====inner join=====")
+inner = cust.join(prod,["id"],"inner")
+inner.show()
 
-finaldf = filrnk.drop("rnk")
+print("=====left join=====")
+left = cust.join(prod,["id"],"left")
+left.show()
 
-finaldf.show()
+print("=====right join=====")
+right = cust.join(prod,["id"],"right")
+right.show()
+
+print("=====full join=====")
+full = cust.join(prod,["id"],"full")
+full.show()
+
+print("====left anti join")
+leftanti = cust.join(prod,["id"],"leftanti")
+leftanti.show()
+
+print("====cross_join====")
+cross = cust.crossJoin(prod)
+cross.show()
