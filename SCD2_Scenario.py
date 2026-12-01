@@ -87,7 +87,7 @@ new_records_df = joined_data.where((col("food_delivery_add")!= col("city")) & (c
                                         "effective_end_date"
 )
 new_records_df.show()
-new_records_df2 = new_records_df
-new_records_df2.show()
+new_records_df1 = new_records_df
+new_records_df1.show()
 #update the old records
 #old_records
