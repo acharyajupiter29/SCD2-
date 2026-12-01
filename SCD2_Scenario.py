@@ -88,3 +88,4 @@ new_records_df = joined_data.where((col("food_delivery_add")!= col("city")) & (c
 )
 new_records_df.show()
 #update the old records
+#old_records
